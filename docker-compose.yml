@@ -1,0 +1,11 @@
+services:
+  bolbill:
+    build:
+      context: ./frontend
+      args:
+        # Optional and non-secret. Empty by default so `docker compose up`
+        # works with no .env file at all.
+        PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+    ports:
+      - "3000:80"
+    restart: unless-stopped

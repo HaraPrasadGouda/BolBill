@@ -1,0 +1,70 @@
+import { HashRouter, Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import CounterPage from "./pages/CounterPage.jsx";
+import GallaPage from "./pages/GallaPage.jsx";
+import ReceiptPage from "./pages/ReceiptPage.jsx";
+import { LedgerIcon, MicIcon, ReceiptIcon } from "./components/Icons.jsx";
+
+const NAV_ITEMS = [
+  { to: "/", label: "Counter", icon: MicIcon, end: true },
+  { to: "/receipt", label: "Receipt", icon: ReceiptIcon },
+  { to: "/galla", label: "Aaj ka galla", icon: LedgerIcon },
+];
+
+function AppShell({ children }) {
+  return (
+    <div className="app">
+      <header className="topbar">
+        <Link to="/" className="brand" aria-label="BolBill counter">
+          <span className="brand-mark">
+            <MicIcon size={21} />
+          </span>
+          <span className="brand-copy">
+            <strong>BolBill</strong>
+            <span>bolo, bill ho jayega</span>
+          </span>
+        </Link>
+
+        <nav className="nav" aria-label="Main">
+          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
+            >
+              <Icon size={17} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <span className="local-pill">
+          <span className="local-dot" />
+          Local-first
+        </span>
+      </header>
+
+      <main className="main">{children}</main>
+
+      <footer className="footer">
+        <span>BolBill · Scaler × Wispr Flow prototype</span>
+        <span>Your bills stay in this browser. No keys, no cloud.</span>
+      </footer>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<CounterPage />} />
+          <Route path="/receipt" element={<ReceiptPage />} />
+          <Route path="/galla" element={<GallaPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AppShell>
+    </HashRouter>
+  );
+}
