@@ -68,6 +68,7 @@ const SPELLING_VARIANTS = new Map([
   ["में", "mein"], ["से", "se"], ["पर", "par"], ["है", "hai"], ["हैं", "hain"],
   ["और", "aur"], ["कम", "kam"], ["कर", "kar"], ["करो", "karo"],
   ["तो", "to"], ["ही", "hi"], ["भी", "bhi"],
+  ["खुला", "loose"], ["खुली", "loose"], ["खुले", "loose"],
   ["हटा", "hata"], ["हटाओ", "hatao"], ["निकाल", "nikal"], ["निकालो", "nikalo"],
   ["बढ़ा", "badha"], ["बढ़ाओ", "badhao"], ["लगाना", "lagana"], ["लगाओ", "lagao"],
   ["प्राइस", "price"], ["रेट", "rate"], ["अपडेट", "update"],
@@ -110,7 +111,7 @@ const FILLER_WORDS = new Set([
   "mujhe", "please", "bhaiya", "bhai", "ji", "zara", "thoda", "dena",
   "dedo", "de", "wala", "wali", "ke", "ka", "ki", "ko", "me", "mein",
   "se", "par", "hai", "hain", "bhar", "lagana", "lagao", "karo", "kar",
-  "x", "rupe", "to", "hi", "bhi",
+  "x", "rupe", "to", "hi", "bhi", "loose",
 ]);
 
 const EDIT_WORDS = new Set([

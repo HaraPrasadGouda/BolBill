@@ -106,6 +106,26 @@ const CASES = [
     ],
   },
   {
+    name: "loose weight item with grams",
+    text: "200 gram jeera 40 ka",
+    expected: [item("Cumin seeds", 200, "g", 0.2, 40)],
+  },
+  {
+    name: "rupee-price loose cloves",
+    text: "20 rupaye ka cloves",
+    expected: [item("Cloves", 1, "pcs", 20, 20)],
+  },
+  {
+    name: "loose weight with ka before item",
+    text: "500 gm ka besan 60 ka",
+    expected: [item("Gram flour", 500, "g", 0.12, 60)],
+  },
+  {
+    name: "Devanagari grams and loose word",
+    text: "250 ग्राम खुला बेसन 50 का",
+    expected: [item("Gram flour", 250, "g", 0.2, 50)],
+  },
+  {
     name: "rupee word after price means per piece",
     text: "do paste 10 rupaye ka",
     expected: [item("Toothpaste", 2, "pcs", 10, 20)],

@@ -107,10 +107,10 @@ npm test
 ```
 
 - Parser golden accuracy: **100% (57/57 cases)**
-- Adversarial dictation edge cases: **31 cases**
+- Adversarial dictation edge cases: **35 cases**
 - Seeded fuzz corpus: **490 generated utterances** (single, two-item,
   three-item and correction flows)
-- Total: **94 tests passing**
+- Total: **98 tests passing**
 - Dictionary: **214 entries including 63 common brand entries**, each with
   Roman and Devanagari variants
 
