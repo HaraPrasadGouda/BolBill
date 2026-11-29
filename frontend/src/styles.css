@@ -2823,8 +2823,18 @@ code {
 .receipt-page {
   max-width: 540px;
   margin: 0 auto;
+  padding: 24px 18px 40px;
   display: grid;
   gap: 14px;
+}
+
+.receipt-brand {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
 .receipt-hero h1 {

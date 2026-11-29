@@ -2,11 +2,10 @@ import { HashRouter, Link, Navigate, NavLink, Route, Routes } from "react-router
 import CounterPage from "./pages/CounterPage.jsx";
 import LedgerScreen from "./components/LedgerScreen.jsx";
 import CustomerReceiptPage from "./components/CustomerReceiptPage.jsx";
-import { LedgerIcon, MicIcon, ReceiptIcon } from "./components/Icons.jsx";
+import { LedgerIcon, MicIcon } from "./components/Icons.jsx";
 
 const NAV_ITEMS = [
   { to: "/", label: "Counter", icon: MicIcon, end: true },
-  { to: "/receipt", label: "Receipt", icon: ReceiptIcon },
   { to: "/galla", label: "Aaj ka galla", icon: LedgerIcon },
 ];
 
@@ -57,14 +56,27 @@ function AppShell({ children }) {
 export default function App() {
   return (
     <HashRouter>
-      <AppShell>
-        <Routes>
-          <Route path="/" element={<CounterPage />} />
-          <Route path="/receipt" element={<CustomerReceiptPage />} />
-          <Route path="/galla" element={<LedgerScreen />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AppShell>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <AppShell>
+              <CounterPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/galla"
+          element={
+            <AppShell>
+              <LedgerScreen />
+            </AppShell>
+          }
+        />
+        {/* Customer receipt is deliberately outside the shopkeeper shell. */}
+        <Route path="/receipt" element={<CustomerReceiptPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </HashRouter>
   );
 }

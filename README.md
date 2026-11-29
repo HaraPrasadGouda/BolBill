@@ -74,6 +74,8 @@ The customer scans a QR with no app and no login.
 | `#/galla` | Aaj ka galla — totals, bills, khata, settlement |
 
 Hash routing means every route works on any static host with **no rewrite rules**.
+The customer receipt renders outside the shopkeeper shell: a scanning customer
+never sees the counter, galla or shopkeeper navigation.
 
 ---
 

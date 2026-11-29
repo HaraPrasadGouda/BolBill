@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
-  ArrowIcon,
   CheckIcon,
   CopyIcon,
   ReceiptIcon,
@@ -70,16 +69,14 @@ export default function CustomerReceiptPage() {
     return (
       <div className="receipt-page">
         <section className="receipt-hero">
+          <span className="receipt-brand">BolBill</span>
           <span className="eyebrow">
             <span className="live-dot" />
             Customer receipt
           </span>
           <h1>No bill selected</h1>
-          <p>Scan the QR from the counter, or close a sale and open its receipt.</p>
+          <p>Scan the QR from the counter to see your bill here.</p>
         </section>
-        <Link className="text-link" to="/">
-          Back to counter <ArrowIcon size={15} />
-        </Link>
       </div>
     );
   }
@@ -117,6 +114,7 @@ export default function CustomerReceiptPage() {
   return (
     <div className="receipt-page">
       <section className="receipt-hero">
+        <span className="receipt-brand">BolBill</span>
         <span className="eyebrow">
           <span className="live-dot" />
           Customer receipt
@@ -202,9 +200,6 @@ export default function CustomerReceiptPage() {
         app; confirmation happens at the counter.
       </p>
 
-      <Link className="text-link" to="/">
-        Back to counter <ArrowIcon size={15} />
-      </Link>
     </div>
   );
 }
