@@ -241,11 +241,23 @@ export default function CounterScreen() {
         }
       }
 
-      if (finalText) finalTranscriptRef.current += finalText;
+      if (finalText) {
+        finalTranscriptRef.current += finalText;
+        restartCountRef.current = 0;
+      }
       setTranscript(`${finalTranscriptRef.current}${interimText}`.trim());
     };
 
     recognition.onerror = (event) => {
+      // Chrome fires "no-speech" as soon as it hears silence, even with
+      // continuous = true. That is not a failure — keep listening and let
+      // onend reopen the session.
+      if (event.error === "no-speech") {
+        hadSpeechErrorRef.current = false;
+        setVoiceError("");
+        return;
+      }
+
       hadSpeechErrorRef.current = true;
       manualStopRef.current = true;
       keepListeningRef.current = false;
@@ -260,7 +272,7 @@ export default function CounterScreen() {
         // Chrome can still end a continuous session after a long silence.
         // Reopen it so a tap-on/tap-off order keeps listening, but cap the
         // retries so a broken mic cannot spin forever.
-        if (restartCountRef.current < 2) {
+        if (restartCountRef.current < 5) {
           restartCountRef.current += 1;
           try {
             recognition.start();
