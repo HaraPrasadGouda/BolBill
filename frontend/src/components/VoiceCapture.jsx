@@ -80,7 +80,7 @@ export default function VoiceCapture({
           </button>
           <span className="voice-state" aria-live="polite">
             {listening
-              ? "Listening…"
+              ? "Listening… tap Stop"
               : speechSupported
                 ? "Mic ready"
                 : "Type or dictate"}

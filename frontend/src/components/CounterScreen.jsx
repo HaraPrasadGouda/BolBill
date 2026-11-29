@@ -109,6 +109,10 @@ export default function CounterScreen() {
   const finalTranscriptRef = useRef("");
   const hadSpeechErrorRef = useRef(false);
   const parseRef = useRef(null);
+  const keepListeningRef = useRef(false);
+  const manualStopRef = useRef(false);
+  const freshStartRef = useRef(false);
+  const restartCountRef = useRef(0);
 
   const activeBill =
     counter.bills.find((bill) => bill.id === counter.activeParkId) ||
@@ -180,16 +184,21 @@ export default function CounterScreen() {
 
     const recognition = new SpeechRecognitionCtor();
     recognition.lang = "hi-IN";
-    recognition.continuous = false;
+    // Keep the mic open until the shopkeeper taps Stop. Short pauses between
+    // items must not end the order.
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
-      finalTranscriptRef.current = "";
+      if (freshStartRef.current) {
+        finalTranscriptRef.current = "";
+        setTranscript("");
+        freshStartRef.current = false;
+      }
       hadSpeechErrorRef.current = false;
       setListening(true);
       setVoiceError("");
-      setTranscript("");
     };
 
     recognition.onresult = (event) => {
@@ -209,16 +218,40 @@ export default function CounterScreen() {
 
     recognition.onerror = (event) => {
       hadSpeechErrorRef.current = true;
+      manualStopRef.current = true;
+      keepListeningRef.current = false;
       setListening(false);
       setVoiceError(speechErrorMessage(event.error));
     };
 
     recognition.onend = () => {
-      setListening(false);
       const finalText = finalTranscriptRef.current.trim();
-      if (finalText) {
-        parseRef.current?.(finalText);
-      } else if (!hadSpeechErrorRef.current) {
+
+      if (!manualStopRef.current && keepListeningRef.current) {
+        // Chrome can still end a continuous session after a long silence.
+        // Reopen it so a tap-on/tap-off order keeps listening, but cap the
+        // retries so a broken mic cannot spin forever.
+        if (restartCountRef.current < 2) {
+          restartCountRef.current += 1;
+          try {
+            recognition.start();
+            return;
+          } catch {
+            // fall through to a clean stop below
+          }
+        }
+        manualStopRef.current = true;
+        keepListeningRef.current = false;
+        setListening(false);
+        if (finalText) parseRef.current?.(finalText);
+        else setVoiceError("Mic paused. Tap Speak to continue.");
+        return;
+      }
+
+      setListening(false);
+      keepListeningRef.current = false;
+      if (finalText) parseRef.current?.(finalText);
+      else if (!hadSpeechErrorRef.current) {
         setVoiceError("No speech heard. Try again or type into the box.");
       }
     };
@@ -226,6 +259,8 @@ export default function CounterScreen() {
     recognitionRef.current = recognition;
 
     return () => {
+      keepListeningRef.current = false;
+      manualStopRef.current = true;
       recognition.onstart = null;
       recognition.onresult = null;
       recognition.onerror = null;
@@ -239,18 +274,26 @@ export default function CounterScreen() {
     const recognition = recognitionRef.current;
     if (!recognition) return;
 
-    if (listening) {
+    if (keepListeningRef.current) {
+      manualStopRef.current = true;
+      keepListeningRef.current = false;
+      setListening(false);
       recognition.stop();
       return;
     }
 
     try {
+      freshStartRef.current = true;
+      manualStopRef.current = false;
+      keepListeningRef.current = true;
+      restartCountRef.current = 0;
       finalTranscriptRef.current = "";
       hadSpeechErrorRef.current = false;
       setTranscript("");
       setVoiceError("");
       recognition.start();
     } catch {
+      keepListeningRef.current = false;
       setVoiceError("Mic is already starting. Tap again in a moment.");
     }
   }
