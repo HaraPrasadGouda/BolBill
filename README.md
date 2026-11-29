@@ -91,6 +91,8 @@ The parser is built for the way a counter actually sounds.
 | `ek doodh ek bread 40 ka` | Milk (auto ₹31) · Bread ₹40 |
 | `doodh 33 ka` | Updates Milk price to ₹33 and remembers it |
 | `ek paste kam kar do` | Reduces Toothpaste quantity |
+| `शुगर हटा दो` | Removes the Sugar row |
+| `bill clear kar do` / `सब हटा दो` | Clears the whole bill so the order can start again |
 | `ek foo bar 20 ka` → tap `?` | Names an unknown item once; recognised forever after |
 
 No punctuation. No "please parse this". Just the order.
