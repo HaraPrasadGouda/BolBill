@@ -39,6 +39,7 @@ import {
   parseUtterance,
   recalculateItemPrice,
 } from "../parser/hinglishParser.js";
+import { pickBestAlternative } from "../parser/pickBestAlternative.js";
 import { formatINR } from "../lib/format.js";
 import { buildCompactReceiptUrl } from "../lib/receiptUrl.js";
 
@@ -121,6 +122,13 @@ export default function CounterScreen() {
   const items = activeBill?.items || [];
   const total = billTotal(items);
 
+  const itemsRef = useRef(items);
+  const priceMemoryRef = useRef(priceMemory);
+  const customDictionaryRef = useRef(customDictionary);
+  itemsRef.current = items;
+  priceMemoryRef.current = priceMemory;
+  customDictionaryRef.current = customDictionary;
+
   useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(""), 3400);
@@ -193,7 +201,14 @@ export default function CounterScreen() {
     // items must not end the order.
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
+    recognition.maxAlternatives = 5;
+
+    const parseForChoice = (text) =>
+      parseUtterance(text, {
+        currentItems: itemsRef.current,
+        priceMemory: priceMemoryRef.current,
+        customDictionary: customDictionaryRef.current,
+      });
 
     recognition.onstart = () => {
       if (freshStartRef.current) {
@@ -213,8 +228,17 @@ export default function CounterScreen() {
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
         const chunk = result[0]?.transcript || "";
-        if (result.isFinal) finalText += `${chunk} `;
-        else interimText += `${chunk} `;
+
+        if (result.isFinal) {
+          const alternatives = Array.from(
+            { length: Math.min(result.length || 0, 5) },
+            (_, alternativeIndex) => result[alternativeIndex]?.transcript || "",
+          );
+          const best = pickBestAlternative(alternatives, parseForChoice);
+          if (best) finalText += `${best} `;
+        } else {
+          interimText += `${chunk} `;
+        }
       }
 
       if (finalText) finalTranscriptRef.current += finalText;
