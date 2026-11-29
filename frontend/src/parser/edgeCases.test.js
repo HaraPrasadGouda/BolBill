@@ -172,6 +172,14 @@ const CASES = [
     expected: [item("Surf Excel", 1, "pcs", 200, 200)],
   },
   {
+    name: "everyday brand variants stay known",
+    text: "ek aashirvaad atta 200 ka aur ek सैफोला 150 ka",
+    expected: [
+      item("Aashirvaad atta", 1, "pcs", 200, 200),
+      item("Saffola oil", 1, "pcs", 150, 150),
+    ],
+  },
+  {
     name: "two unknown items are both marked",
     text: "ek foo bar 20 ka ek baz 30 ka",
     expected: [
