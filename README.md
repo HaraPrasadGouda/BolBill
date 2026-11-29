@@ -11,11 +11,17 @@ close it with cash / QR / udhaar, and share a receipt that needs no server.
 ![backend](https://img.shields.io/badge/backend-none-blue)
 ![docker](https://img.shields.io/badge/docker%20compose-ready-2496ED?logo=docker&logoColor=white)
 ![tests](https://img.shields.io/badge/tests-98%20passing-brightgreen)
-![parser](https://img.shields.io/badge/parser-100%25%20golden-success)
+![parser: 100% on our 57-case golden set](https://img.shields.io/badge/parser-100%25%20on%20our%2057--case%20golden%20set-success)
 
-**Repo:** [HaraPrasadGouda/BolBill](https://github.com/HaraPrasadGouda/BolBill) · **Status:** Stop 1–5 complete
+**Repo:** [HaraPrasadGouda/BolBill](https://github.com/HaraPrasadGouda/BolBill)
 
 </div>
+
+## Links
+
+Live app: <ADD LIVE URL>
+Demo video (YouTube): <ADD YOUTUBE URL>
+Pitch deck (PDF): <ADD DECK URL>
 
 ---
 
@@ -31,6 +37,15 @@ account. The container builds the React app and serves it with nginx.
 > **For judges on a phone:** `localhost` will not work. Deploy the static build
 > and set `PUBLIC_BASE_URL` to the hosted URL, or enter it in Settings.
 
+## Problem and who it's for
+
+**Theme:** Livelihoods and small business. Kirana counters bill by hand, mix
+Hindi and English, and sell loose weights like paav, sawa and dedh.
+Customers want an itemised bill; shopkeepers want to keep serving the next person.
+BolBill lets the shopkeeper speak the order and get a clean English bill.
+The customer scans a QR with no app and no login.
+**Depends on:** Chrome, optional Wispr Flow dictation, and UPI apps plus WhatsApp on the customer's phone.
+
 ---
 
 ## ✨ What it does
@@ -38,7 +53,7 @@ account. The container builds the React app and serves it with nginx.
 | | Feature | What the shopkeeper gets |
 |---|---|---|
 | 🎙️ | **Voice first** | Tap Speak once, talk through pauses, tap Stop. Chrome Speech, Wispr Flow dictation and typing all land in one box. |
-| 🧠 | **Human-like parser** | Roman + Devanagari Hinglish, missing commas, loose weights, brands, `₹`, `रुपये`, filler words and corrections in one breath. |
+| 🧠 | **Rule-based parser (no AI model)** | Roman + Devanagari Hinglish, missing commas, loose weights, brands, `₹`, `रुपये`, filler words and corrections in one breath. |
 | 🏷️ | **Clean English rows** | Bold English name, grey original spoken text, formula pill, amber `Auto` price badge and `?` one-tap naming. |
 | 🧾 | **Self-contained QR** | The link carries shop, bill number, date, items and total. No server, no lookup. |
 | 💳 | **Three ways to close** | Cash with spoken confirmation, QR with manual **Received**, one-tap udhaar for regulars. |
@@ -160,8 +175,8 @@ npm test
 
 | Metric | Result |
 |---|---|
-| Golden parser cases | **100% (57/57)** |
-| Adversarial dictation cases | **35** |
+| Golden parser cases | **100% on our 57-case golden set** |
+| Adversarial dictation cases | **30** |
 | Seeded fuzz utterances | **490** (single, two-item, three-item, corrections) |
 | Total tests | **98 passing** |
 | Dictionary | **214 entries**, including **63 brands** with Roman + Devanagari variants |
@@ -190,21 +205,6 @@ The fuzz suite is seeded, so every failure is reproducible.
 │       └── App.jsx          # HashRouter
 └── README.md
 ```
-
----
-
-## 🎬 60-second demo script
-
-1. Show `docker compose up` and the hosted URL — point out there is no `.env`.
-2. Settings → **Load demo order** → 5 rows, ₹521, grey spoken text.
-3. Dictate the loose-weight line above → 3 clean rows, ₹120.
-4. Tap an amber `Auto` badge → edit price → total and price memory update.
-5. Type an unknown word → tap `?` → name it once.
-6. `Pay now (QR)` → scan with a phone → receipt, UPI, WhatsApp.
-7. Back on laptop → **Received** → `#/galla` shows Paid vs Udhaar.
-8. Finish with **Reset demo data** → fresh shop.
-
-Say it out loud: *zero keys, no backend, parser 100% on golden cases, 98 tests.*
 
 ---
 
@@ -237,15 +237,3 @@ Say it out loud: *zero keys, no backend, parser 100% on golden cases, 98 tests.*
 - All state is local via `localStorage`
 - Fresh clone builds, tests and serves successfully
 
----
-
-## 📮 Submit
-
-Before the deadline, submit:
-
-- GitHub repo URL
-- Hosted app URL
-- Demo video link
-- Pitch deck link
-
-Then do the real-phone QR/UPI/WhatsApp check using the hosted URL.
