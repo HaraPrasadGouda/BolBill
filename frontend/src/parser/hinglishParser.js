@@ -50,6 +50,7 @@ const SPELLING_VARIANTS = new Map([
   // Units.
   ["kilo", "kg"], ["kilos", "kg"], ["kilogram", "kg"], ["kilograms", "kg"],
   ["kgs", "kg"], ["किलो", "kg"], ["किलोग्राम", "kg"],
+  ["केजी", "kg"], ["किजी", "kg"], ["किग्रा", "kg"],
   ["gram", "g"], ["grams", "g"], ["gm", "g"], ["gms", "g"], ["ग्राम", "g"],
   ["litre", "l"], ["liter", "l"], ["litres", "l"], ["liters", "l"], ["ltr", "l"], ["लीटर", "l"],
   ["ml", "ml"], ["millilitre", "ml"], ["milliliter", "ml"], ["मिलीलीटर", "ml"],
@@ -102,6 +103,8 @@ const FRACTION_WORDS = new Map([
 
 const UNIT_WORDS = new Set(["kg", "g", "l", "ml", "pack", "pcs", "dozen"]);
 
+const PRICE_MARKERS = new Set(["ka", "ke", "ki", "rupe"]);
+
 const FILLER_WORDS = new Set([
   "mujhe", "please", "bhaiya", "bhai", "ji", "zara", "thoda", "dena",
   "dedo", "de", "wala", "wali", "ke", "ka", "ki", "ko", "me", "mein",
@@ -144,6 +147,9 @@ function formatFormula(item, kind) {
 export function normalizeText(input) {
   let text = String(input ?? "").normalize("NFKC").toLowerCase();
   text = text.replace(/[०-९]/g, (digit) => DEVANAGARI_DIGITS[digit] || digit);
+  // A written ₹ symbol is a strong "per piece rate" cue in speech dictation.
+  text = text.replace(/₹\s*/g, " rupe ");
+  text = text.replace(/\brs\.?\s*(?=\d)/gi, "rupe ");
   text = text.replace(/(\d+)\s*\/\s*(\d+)/g, (_, a, b) =>
     String(Number(a) / Number(b)),
   );
@@ -419,11 +425,13 @@ function extractPrice(tokens, qtyInfo, itemStart) {
 
   const perUnit = candidates.find((candidate) => {
     const beforeItem = !Number.isInteger(itemStart) || candidate.index < itemStart;
-    if (!beforeItem) return false;
     const after = tokens[candidate.index + candidate.length];
     const hasX = tokens
       .slice(qtyNumberIndex + 1, candidate.index)
       .includes("x");
+    const hasRupeBefore = tokens[candidate.index - 1] === "rupe";
+    if (hasRupeBefore) return true;
+    if (!beforeItem) return false;
     return after === "rupe" || hasX;
   });
 
@@ -699,11 +707,44 @@ function parseSegment(segment, state) {
   mergeOrAppend(state.items, item, state.operations);
 }
 
+/**
+ * Dictation often drops commas between items ("...150 ka do paste 10 ka").
+ * A number right after a price marker starts a new item, so split there too.
+ */
+function splitImplicitSegments(part) {
+  const rawTokens = part.trim().split(/\s+/).filter(Boolean);
+  if (rawTokens.length < 4) return [part.trim()];
+
+  const normalizedGroups = rawTokens.map((token) => tokenize(token));
+  const segments = [];
+  let start = 0;
+
+  for (let index = 1; index < rawTokens.length; index += 1) {
+    const previousGroup = normalizedGroups[index - 1];
+    const previous = previousGroup[previousGroup.length - 1];
+    const current = normalizedGroups[index][0];
+
+    if (
+      current &&
+      isNumberToken(current) &&
+      PRICE_MARKERS.has(previous) &&
+      index + 1 < rawTokens.length
+    ) {
+      segments.push(rawTokens.slice(start, index).join(" "));
+      start = index;
+    }
+  }
+
+  segments.push(rawTokens.slice(start).join(" "));
+  return segments;
+}
+
 export function splitSegments(transcript) {
   return String(transcript ?? "")
     .split(/\s+(?:aur|and|plus|और)\s+|[,;|]\s*/i)
     .map((segment) => segment.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap(splitImplicitSegments);
 }
 
 export function parseUtterance(transcript, options = {}) {

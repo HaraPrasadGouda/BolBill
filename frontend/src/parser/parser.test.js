@@ -93,6 +93,17 @@ const CASES = [
     },
   },
   {
+    name: "dictation without comma and Devanagari kg",
+    text: "1 केजी आटा 150 का दो पेस्ट ₹10 का",
+    expected: {
+      itemCount: 2,
+      items: [
+        item("Wheat flour", 1, "kg", 150, 150),
+        item("Toothpaste", 2, "pcs", 10, 20, { formulaIncludes: "2 × 10" }),
+      ],
+    },
+  },
+  {
     name: "decrement existing paste",
     text: "ek paste kam kar do",
     options: { currentItems: [current("Toothpaste", 2, "pcs", 10)] },
