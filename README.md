@@ -221,7 +221,7 @@ The fuzz suite is seeded, so every failure is reproducible.
 
 - **QR payment is manual.** No gateway key, no auto-detection; the shopkeeper taps **Received**.
 - **Chrome Web Speech needs internet.** Chrome Web Speech sends audio to Google's speech service.
-- If it returns a `network` error, the app shows a **Dictate with Wispr Flow** button. Wispr Flow is a separate dictation app that types into the same box; typing always works with no internet.
+- If it returns a `network` error, the app focuses the transcript box and shows a **Dictate with Wispr Flow** button. Wispr Flow is a separate dictation app that types into the same box; typing always works with no internet.
 - **LLM parsing is not configured.** `refineWithLLM()` returns `null`; the UI says "Not configured".
 - **State is per browser.** `localStorage` means no cross-device sync yet.
 - **One shop per browser.** Clearing site data resets the shop; Settings has **Reset demo data**.

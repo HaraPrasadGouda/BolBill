@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MicIcon } from "./Icons.jsx";
 
 export default function VoiceCapture({
@@ -22,6 +22,12 @@ export default function VoiceCapture({
   function focusTranscript() {
     transcriptRef.current?.focus();
   }
+
+  useEffect(() => {
+    if (voiceError && /internet|network|speech/i.test(voiceError)) {
+      focusTranscript();
+    }
+  }, [voiceError]);
 
   return (
     <section className="counter-card voice-card">
@@ -57,6 +63,7 @@ export default function VoiceCapture({
         </label>
         <textarea
           ref={transcriptRef}
+          autoFocus
           id="order-transcript"
           value={transcript}
           onChange={(event) => onTranscriptChange(event.target.value)}
