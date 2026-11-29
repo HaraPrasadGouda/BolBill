@@ -151,6 +151,26 @@ Open **Settings → Receipt page URL** and enter the LAN or hosted URL. This
 overrides the build arg immediately, with no rebuild. Leave it blank to keep the
 fallback chain.
 
+### Option C — static host (recommended for submission)
+
+The repo includes deploy configs:
+
+- **Netlify:** `netlify.toml` — base `frontend`, build `npm ci && npm run build`,
+  publish `dist`
+- **Vercel:** `vercel.json` — build `cd frontend && npm ci && npm run build`,
+  output `frontend/dist`
+
+Import the GitHub repo, accept the detected settings, and set one **non-secret**
+environment variable in the host dashboard:
+
+```text
+PUBLIC_BASE_URL=https://your-deployed-url
+```
+
+Baking it into the build is better than setting it in one browser's Settings,
+because every judge gets the correct QR base on first load. Hash routing means
+no rewrite rules are needed.
+
 For either option:
 
 - Use the computer's LAN IP or a hosted URL, never `localhost` on the phone.

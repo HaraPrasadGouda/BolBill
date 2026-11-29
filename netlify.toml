@@ -1,0 +1,9 @@
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Hash routing (#/receipt) works on a static host without rewrite rules.
