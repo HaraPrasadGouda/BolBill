@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import BillItemRow from "./BillItemRow.jsx";
+import CheckoutPanel from "./CheckoutPanel.jsx";
+import CounterQRModal from "./CounterQRModal.jsx";
 import { EngineStatusCard, PriceMemoryCard } from "./CounterSidePanels.jsx";
 import ParkTabs from "./ParkTabs.jsx";
 import SettingsModal from "./SettingsModal.jsx";
@@ -10,11 +12,17 @@ import {
   SettingsIcon,
   StoreIcon,
 } from "./Icons.jsx";
-import { createParkedBill } from "../data/contract.js";
 import {
+  BILL_MODES,
+  createBillNumber,
+  createParkedBill,
+} from "../data/contract.js";
+import {
+  addClosedBill,
   addCustomDictionaryEntry,
   getCounterState,
   getCustomDictionary,
+  getCustomers,
   getParkedBills,
   getPriceMemory,
   getSettings,
@@ -23,6 +31,7 @@ import {
   saveParkedBills,
   savePriceMemory,
   saveSettings,
+  updateCustomer,
 } from "../data/storage.js";
 import {
   normalizeText,
@@ -30,6 +39,7 @@ import {
   recalculateItemPrice,
 } from "../parser/hinglishParser.js";
 import { formatINR } from "../lib/format.js";
+import { buildCompactReceiptUrl } from "../lib/receiptUrl.js";
 
 const SAMPLE_CHIPS = [
   "ek 1 kg ka aata 150 ka, ek garam masala 100g 120 ka, do dus rupe ka paste, ek refined oil 200 ka, ek doodh",
@@ -84,7 +94,10 @@ export default function CounterScreen() {
   const [priceMemory, setPriceMemory] = useState(getPriceMemory);
   const [customDictionary, setCustomDictionary] = useState(getCustomDictionary);
   const [settings, setSettings] = useState(getSettings);
+  const [customers, setCustomers] = useState(getCustomers);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [qr, setQr] = useState(null);
+  const [lastUdhaar, setLastUdhaar] = useState(null);
   const [transcript, setTranscript] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
@@ -310,6 +323,133 @@ export default function CounterScreen() {
     );
   }
 
+  function receiptPayload(billNumber, timestamp) {
+    return {
+      shopName: settings.shopName,
+      shopUpiId: settings.shopUpiId,
+      billNumber,
+      timestamp,
+      total,
+      items: items.map((item) => ({
+        englishName: item.englishName,
+        qty: item.qty,
+        unit: item.unit,
+        unitPrice: item.unitPrice,
+      })),
+    };
+  }
+
+  function closeCurrentBill(mode, customerName = "") {
+    if (items.length === 0) {
+      setToast("Add items before closing a sale.");
+      return null;
+    }
+
+    const timestamp = new Date().toISOString();
+    const billNumber = createBillNumber(timestamp);
+    addClosedBill({
+      items,
+      total,
+      mode,
+      customerName,
+      billNumber,
+      timestamp,
+    });
+
+    updateActiveBill([]);
+    setTranscript("");
+    setWarnings([]);
+    setLastSummary("");
+    setLastUdhaar(null);
+    return { billNumber, timestamp };
+  }
+
+  function handleCash() {
+    const closed = closeCurrentBill(BILL_MODES.CASH);
+    if (!closed) return;
+
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new window.SpeechSynthesisUtterance(
+          `Cash received. Bill ${closed.billNumber}, ${formatINR(total)}`,
+        );
+        utterance.lang = "en-IN";
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        // Speech confirmation is a nice-to-have; the sale is already saved.
+      }
+    }
+
+    setToast(
+      `Cash received · ${closed.billNumber} · ${formatINR(total)}`,
+    );
+  }
+
+  function handleQR() {
+    if (items.length === 0) {
+      setToast("Add items before closing a sale.");
+      return;
+    }
+
+    const timestamp = new Date().toISOString();
+    const billNumber = createBillNumber(timestamp);
+    const payload = receiptPayload(billNumber, timestamp);
+
+    setQr({
+      receiptUrl: buildCompactReceiptUrl(payload),
+      billNumber,
+      timestamp,
+      items: [...items],
+      total,
+      itemCount: items.length,
+    });
+  }
+
+  function handleReceived() {
+    if (!qr) return;
+
+    addClosedBill({
+      items: qr.items,
+      total: qr.total,
+      mode: BILL_MODES.QR_PAID,
+      customerName: "",
+      billNumber: qr.billNumber,
+      timestamp: qr.timestamp,
+    });
+
+    setQr(null);
+    updateActiveBill([]);
+    setTranscript("");
+    setWarnings([]);
+    setLastSummary("");
+    setLastUdhaar(null);
+    setToast(
+      `QR payment received · ${qr.billNumber} · ${formatINR(qr.total)}`,
+    );
+  }
+
+  function handleUdhaar(customer) {
+    const closed = closeCurrentBill(BILL_MODES.UDHAAR, customer.name);
+    if (!closed) return;
+
+    const nextBalance = customer.udhaarBalance + total;
+    const updated =
+      updateCustomer(customer.id, { udhaarBalance: nextBalance }) ||
+      { ...customer, udhaarBalance: nextBalance };
+    setCustomers(getCustomers());
+
+    const payload = receiptPayload(closed.billNumber, closed.timestamp);
+    setLastUdhaar({
+      customer: updated,
+      items: [...items],
+      total,
+      billNumber: closed.billNumber,
+      receiptUrl: buildCompactReceiptUrl(payload),
+    });
+    setToast(`${customer.name} · ${formatINR(total)} added to udhaar`);
+  }
+
   return (
     <div className="counter-screen">
       <div className="counter-head">
@@ -410,26 +550,16 @@ export default function CounterScreen() {
             </div>
           </section>
 
-          <section className="counter-card checkout-placeholder">
-            <div>
-              <span className="section-kicker">Checkout</span>
-              <h3>Sale buttons land next</h3>
-              <p>
-                Pay now (QR), Cash received and Udhaar are added in Prompt 4.
-              </p>
-            </div>
-            <div className="checkout-actions">
-              <button type="button" className="btn btn-ghost" disabled>
-                Pay now (QR)
-              </button>
-              <button type="button" className="btn btn-ghost" disabled>
-                Cash received
-              </button>
-              <button type="button" className="btn btn-ghost" disabled>
-                Udhaar
-              </button>
-            </div>
-          </section>
+          <CheckoutPanel
+            items={items}
+            total={total}
+            customers={customers}
+            settings={settings}
+            onCash={handleCash}
+            onQR={handleQR}
+            onUdhaar={handleUdhaar}
+            lastUdhaar={lastUdhaar}
+          />
         </div>
 
         <aside className="counter-side">
@@ -462,6 +592,13 @@ export default function CounterScreen() {
         settings={settings}
         onClose={() => setSettingsOpen(false)}
         onSave={handleSaveSettings}
+      />
+
+      <CounterQRModal
+        open={Boolean(qr)}
+        qr={qr}
+        onClose={() => setQr(null)}
+        onReceived={handleReceived}
       />
 
       {toast ? (

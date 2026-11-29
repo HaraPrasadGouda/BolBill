@@ -1,7 +1,7 @@
 import { HashRouter, Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import CounterPage from "./pages/CounterPage.jsx";
 import GallaPage from "./pages/GallaPage.jsx";
-import ReceiptPage from "./pages/ReceiptPage.jsx";
+import CustomerReceiptPage from "./components/CustomerReceiptPage.jsx";
 import { LedgerIcon, MicIcon, ReceiptIcon } from "./components/Icons.jsx";
 
 const NAV_ITEMS = [
@@ -60,7 +60,7 @@ export default function App() {
       <AppShell>
         <Routes>
           <Route path="/" element={<CounterPage />} />
-          <Route path="/receipt" element={<ReceiptPage />} />
+          <Route path="/receipt" element={<CustomerReceiptPage />} />
           <Route path="/galla" element={<GallaPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

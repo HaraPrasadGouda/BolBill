@@ -47,6 +47,7 @@
  * @property {number} total
  * @property {BillMode} mode
  * @property {string} customerName  Empty for walk-in cash/QR bills.
+ * @property {string} billNumber    Short human-readable number shown on receipts.
  */
 
 /**
@@ -170,7 +171,19 @@ export function createClosedBill(input = {}) {
         : roundMoney(input.total),
     mode,
     customerName: asText(input.customerName),
+    billNumber: asText(input.billNumber),
   };
+}
+
+/** Human-friendly bill number for receipts and WhatsApp text. */
+export function createBillNumber(date = new Date()) {
+  const parsed = date instanceof Date ? date : new Date(date);
+  const safe = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const year = safe.getFullYear();
+  const month = String(safe.getMonth() + 1).padStart(2, "0");
+  const day = String(safe.getDate()).padStart(2, "0");
+  const suffix = String(Math.floor(1000 + Math.random() * 9000));
+  return `BB-${year}${month}${day}-${suffix}`;
 }
 
 /** @returns {ShopSettings} */

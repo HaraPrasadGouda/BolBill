@@ -1,4 +1,5 @@
 import { getSettings } from "../data/storage.js";
+import { buildReceiptLink } from "./receiptPayload.js";
 
 /**
  * Resolution order for a receipt link:
@@ -26,4 +27,9 @@ export function getReceiptBaseUrl() {
 export function buildReceiptUrl(billId) {
   const base = getReceiptBaseUrl();
   return `${base}/#/receipt?bill=${encodeURIComponent(billId)}`;
+}
+
+/** Full self-contained QR/WhatsApp receipt link for a compact bill payload. */
+export function buildCompactReceiptUrl(payload) {
+  return buildReceiptLink(getReceiptBaseUrl(), payload);
 }
