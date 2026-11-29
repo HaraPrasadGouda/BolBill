@@ -2978,9 +2978,15 @@ code {
     flex-direction: column;
   }
 
-  .sale-actions .btn,
+  .sale-actions .btn {
+    width: 100%;
+  }
+
+  /* flex-basis in a column becomes height, so reset it on receipt buttons. */
   .receipt-actions .btn {
     width: 100%;
+    flex: 0 0 auto;
+    min-height: 46px;
   }
 
   .regular-chips {
