@@ -67,6 +67,7 @@ const SPELLING_VARIANTS = new Map([
   ["का", "ka"], ["के", "ke"], ["की", "ki"], ["को", "ko"],
   ["में", "mein"], ["से", "se"], ["पर", "par"], ["है", "hai"], ["हैं", "hain"],
   ["और", "aur"], ["कम", "kam"], ["कर", "kar"], ["करो", "karo"],
+  ["तो", "to"], ["ही", "hi"], ["भी", "bhi"],
   ["हटा", "hata"], ["हटाओ", "hatao"], ["निकाल", "nikal"], ["निकालो", "nikalo"],
   ["बढ़ा", "badha"], ["बढ़ाओ", "badhao"], ["लगाना", "lagana"], ["लगाओ", "lagao"],
   ["प्राइस", "price"], ["रेट", "rate"], ["अपडेट", "update"],
@@ -109,7 +110,7 @@ const FILLER_WORDS = new Set([
   "mujhe", "please", "bhaiya", "bhai", "ji", "zara", "thoda", "dena",
   "dedo", "de", "wala", "wali", "ke", "ka", "ki", "ko", "me", "mein",
   "se", "par", "hai", "hain", "bhar", "lagana", "lagao", "karo", "kar",
-  "x", "rupe",
+  "x", "rupe", "to", "hi", "bhi",
 ]);
 
 const EDIT_WORDS = new Set([
@@ -725,6 +726,7 @@ function groupsHaveName(groups, from, to) {
  *   - a number right after a price marker ("...150 ka do paste 10 ka")
  *   - a quantity after a named item ("ek doodh ek bread 40 ka")
  *   - a new name after a completed priced item ("doodh 31 ka bread 40 ka")
+ *   - a price after a named item, even with "तो/ही" instead of "ka"
  */
 function splitImplicitSegments(part) {
   const rawTokens = part.trim().split(/\s+/).filter(Boolean);
@@ -742,16 +744,28 @@ function splitImplicitSegments(part) {
     const hasNameBefore = groupsHaveName(normalizedGroups, 0, index);
     const hasNameAfter = groupsHaveName(normalizedGroups, index + 1, normalizedGroups.length);
 
+    const nextIsFiller = Boolean(next && FILLER_WORDS.has(next));
+
     const numberAfterPrice =
       current &&
       isNumberToken(current) &&
       PRICE_MARKERS.has(previous) &&
       index + 1 < rawTokens.length;
 
+    // "phrend oil 180 to parle-m biscuit..." — 180 belongs to the oil, so the
+    // break is after the number, not before it.
+    const priceAfterItem =
+      current &&
+      isNumberToken(current) &&
+      isNameLike(previous) &&
+      hasNameBefore &&
+      (PRICE_MARKERS.has(next) || nextIsFiller || !next);
+
     const quantityAfterItem =
       current &&
       isNumberToken(current) &&
       !PRICE_MARKERS.has(next) &&
+      !nextIsFiller &&
       isNameLike(previous) &&
       hasNameBefore &&
       hasNameAfter;
@@ -762,14 +776,27 @@ function splitImplicitSegments(part) {
       PRICE_MARKERS.has(previous) &&
       hasNameBefore;
 
-    if (numberAfterPrice || quantityAfterItem || nameAfterPricedItem) {
-      segments.push(rawTokens.slice(start, index).join(" "));
-      start = index;
+    if (numberAfterPrice || priceAfterItem || quantityAfterItem || nameAfterPricedItem) {
+      // Keep the whole price phrase ("ka", "rupe", "rupe ka") attached to
+      // the price it follows.
+      let boundary = index;
+      if (priceAfterItem) {
+        boundary = index + 1;
+        if (PRICE_MARKERS.has(next)) {
+          boundary += 1;
+          const afterNext = normalizedGroups[index + 2]?.[0];
+          if (PRICE_MARKERS.has(afterNext)) boundary += 1;
+        }
+      }
+      if (boundary > start && boundary <= rawTokens.length) {
+        segments.push(rawTokens.slice(start, boundary).join(" "));
+        start = boundary;
+      }
     }
   }
 
   segments.push(rawTokens.slice(start).join(" "));
-  return segments;
+  return segments.filter(Boolean);
 }
 
 export function splitSegments(transcript) {
