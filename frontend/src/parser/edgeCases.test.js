@@ -136,9 +136,14 @@ const CASES = [
     expected: [item("Toothpaste", 2, "pcs", 10, 20)],
   },
   {
-    name: "rupee symbol with weight stays a rate",
+    name: "rupee symbol with weight stays a total",
     text: "2 kg aata ₹150 ka",
-    expected: [item("Wheat flour", 2, "kg", 150, 300)],
+    expected: [item("Wheat flour", 2, "kg", 75, 150)],
+  },
+  {
+    name: "loose weight rupee amount is a total",
+    text: "चीनी 500 ग्राम 32 रुपये का",
+    expected: [item("Sugar", 500, "g", 0.06, 32)],
   },
   {
     name: "decimal price",

@@ -425,7 +425,12 @@ function extractPrice(tokens, qtyInfo, itemStart) {
     ? qtyInfo.numberIndex
     : -1;
 
+  // "10 rupaye ka paste" means ₹10 per piece. But "500 gram chini 32 rupaye
+  // ka" means ₹32 total for that weight, not ₹32 per gram.
+  const isWeight = qtyInfo.unit === "g" || qtyInfo.unit === "kg";
+
   const perUnit = candidates.find((candidate) => {
+    if (isWeight) return false;
     const after = tokens[candidate.index + candidate.length];
     const hasX = tokens
       .slice(qtyNumberIndex + 1, candidate.index)
