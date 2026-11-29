@@ -19,7 +19,7 @@ close it with cash / QR / udhaar, and share a receipt that needs no server.
 
 ## Links
 
-Live app: <ADD LIVE URL>
+Live app: https://bol-bill-hyju.vercel.app/
 Demo video (YouTube): <ADD YOUTUBE URL>
 Pitch deck (PDF): <ADD DECK URL>
 
