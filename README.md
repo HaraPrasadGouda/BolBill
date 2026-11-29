@@ -147,7 +147,7 @@ Vite 8 needs Node `^20.19.0` or `>=22.12.0`; the image pins `node:22-alpine`.
 The repo ships deploy configs:
 
 - `netlify.toml` — base `frontend`, build `npm ci && npm run build`, publish `dist`
-- `vercel.json` — build `cd frontend && npm ci && npm run build`, output `frontend/dist`
+- `vercel.json` — build `npm run build`, output `dist` (use with Vercel Root Directory `frontend`)
 
 Import the repo and accept the detected settings. No variable is required: on a
 hosted site the receipt link falls back to the page's own address.
