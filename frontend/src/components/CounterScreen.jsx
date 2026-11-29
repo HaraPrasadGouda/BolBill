@@ -165,6 +165,10 @@ export default function CounterScreen() {
         } · ${formatINR(nextTotal)} · ${result.engineMode}`,
       );
 
+      // The spoken text now lives under each row. Clear the box so an extra
+      // tap on "Add to bill" cannot silently double the order.
+      setTranscript("");
+
       const changedPrices = Object.entries(result.updatedPriceMemory || {});
       if (changedPrices.length > 0) {
         setToast(
