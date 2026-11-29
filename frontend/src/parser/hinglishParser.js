@@ -741,6 +741,21 @@ export function parseUtterance(transcript, options = {}) {
 
 export const parseBill = parseUtterance;
 
+/** Used by the counter when the shopkeeper edits an Auto price inline. */
+export function recalculateItemPrice(item, nextUnitPrice) {
+  const unitPrice = roundMoney(nextUnitPrice);
+  const qty = Number(item?.qty) || 0;
+  const next = createBillItem({
+    ...item,
+    unitPrice,
+    totalPrice: roundMoney(qty * unitPrice),
+    formula: "",
+    isAutoPrice: false,
+  });
+  next.formula = formatFormula(next, "total");
+  return next;
+}
+
 /** Optional adapter seam. Round 2 intentionally stays zero-key. */
 export function refineWithLLM() {
   return null;

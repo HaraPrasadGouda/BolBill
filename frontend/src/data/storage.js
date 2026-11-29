@@ -26,6 +26,8 @@ export const STORAGE_KEYS = Object.freeze({
   parkedBills: `${PREFIX}.parkedBills`,
   closedBills: `${PREFIX}.closedBills`,
   settings: `${PREFIX}.settings`,
+  customDictionary: `${PREFIX}.customDictionary`,
+  counterState: `${PREFIX}.counterState`,
 });
 
 function getLocalStorage() {
@@ -259,6 +261,64 @@ export function getSettings() {
 export function saveSettings(settings) {
   const next = createShopSettings({ ...getSettings(), ...settings });
   writeJSON(STORAGE_KEYS.settings, next);
+  return next;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Custom spoken dictionary                                                   */
+/* -------------------------------------------------------------------------- */
+
+function normalizeCustomDictionary(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+
+  const dictionary = {};
+  for (const [spoken, english] of Object.entries(value)) {
+    const key = String(spoken || "").trim().toLowerCase();
+    const name = String(english || "").trim();
+    if (key && name) dictionary[key] = name;
+  }
+  return dictionary;
+}
+
+export function getCustomDictionary() {
+  return normalizeCustomDictionary(readJSON(STORAGE_KEYS.customDictionary));
+}
+
+export function saveCustomDictionary(dictionary) {
+  const normalized = normalizeCustomDictionary(dictionary);
+  writeJSON(STORAGE_KEYS.customDictionary, normalized);
+  return normalized;
+}
+
+export function addCustomDictionaryEntry(spoken, english) {
+  const key = String(spoken || "").trim().toLowerCase();
+  const name = String(english || "").trim();
+  if (!key || !name) return getCustomDictionary();
+
+  const next = { ...getCustomDictionary(), [key]: name };
+  return saveCustomDictionary(next);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Counter session                                                            */
+/* -------------------------------------------------------------------------- */
+
+export function getCounterState() {
+  const stored = readJSON(STORAGE_KEYS.counterState);
+  return {
+    activeParkId:
+      stored && typeof stored === "object" && typeof stored.activeParkId === "string"
+        ? stored.activeParkId
+        : "",
+  };
+}
+
+export function saveCounterState(state) {
+  const next = {
+    activeParkId:
+      state && typeof state.activeParkId === "string" ? state.activeParkId : "",
+  };
+  writeJSON(STORAGE_KEYS.counterState, next);
   return next;
 }
 
