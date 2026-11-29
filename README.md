@@ -10,7 +10,7 @@ close it with cash / QR / udhaar, and share a receipt that needs no server.
 ![zero keys](https://img.shields.io/badge/keys-zero-brightgreen)
 ![backend](https://img.shields.io/badge/backend-none-blue)
 ![docker](https://img.shields.io/badge/docker%20compose-ready-2496ED?logo=docker&logoColor=white)
-![tests](https://img.shields.io/badge/tests-103%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-107%20passing-brightgreen)
 ![parser: 100% on our 57-case golden set](https://img.shields.io/badge/parser-100%25%20on%20our%2057--case%20golden%20set-success)
 
 **Repo:** [HaraPrasadGouda/BolBill](https://github.com/HaraPrasadGouda/BolBill)
@@ -58,6 +58,7 @@ The customer scans a QR with no app and no login.
 | 🎙️ | **Voice first** | Tap Speak once, talk through pauses, tap Stop. Chrome Speech, Wispr Flow dictation and typing all land in one box. |
 | 🧠 | **Rule-based parser (no AI model)** | Roman + Devanagari Hinglish, missing commas, loose weights, brands, `₹`, `रुपये`, filler words and corrections in one breath. |
 | 🏷️ | **Clean English rows** | Bold English name, grey original spoken text, formula pill, amber `Auto` price badge and `?` one-tap naming. |
+| 🧹 | **Clear bill** | Tap **Clear bill** or say `bill clear kar do` / `सब हटा दो` to start the order again. |
 | 🧾 | **Self-contained QR** | The link carries shop, bill number, date, items and total. No server, no lookup. |
 | 💳 | **Three ways to close** | Cash with spoken confirmation, QR with manual **Received**, one-tap udhaar for regulars. |
 | 📱 | **Customer receipt** | Mobile page with UPI deep link, Copy UPI ID fallback and WhatsApp share. |
@@ -187,9 +188,9 @@ npm test
 | Metric | Result |
 |---|---|
 | Golden parser cases | **100% on our 57-case golden set** |
-| Adversarial dictation cases | **31** |
+| Adversarial dictation cases | **35** |
 | Seeded fuzz utterances | **490** (single, two-item, three-item, corrections) |
-| Total tests | **103 passing** |
+| Total tests | **107 passing** |
 | Dictionary | **214 entries**, including **63 brands** with Roman + Devanagari variants |
 | Build | `npm run build` ✅ |
 | Docker | `docker compose up --build` from a clean clone → HTTP 200 ✅ |

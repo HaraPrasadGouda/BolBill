@@ -177,6 +177,10 @@ export default function CounterScreen() {
       // tap on "Add to bill" cannot silently double the order.
       setTranscript("");
 
+      if (result.operations.some((operation) => operation.type === "clear")) {
+        setToast("Bill cleared. Speak the items again to start fresh.");
+      }
+
       const changedPrices = Object.entries(result.updatedPriceMemory || {});
       if (changedPrices.length > 0) {
         setToast(
@@ -618,9 +622,24 @@ export default function CounterScreen() {
                 <span className="section-kicker">Current bill</span>
                 <h3>{activeBill?.label || "Customer"}</h3>
               </div>
-              <span className="bill-count">
-                {items.length} item{items.length === 1 ? "" : "s"}
-              </span>
+              <div className="bill-head-actions">
+                <span className="bill-count">
+                  {items.length} item{items.length === 1 ? "" : "s"}
+                </span>
+                <button
+                  type="button"
+                  className="mini-button"
+                  onClick={() => {
+                    updateActiveBill([]);
+                    setTranscript("");
+                    setWarnings([]);
+                    setToast("Bill cleared. Speak the items again to start fresh.");
+                  }}
+                  disabled={items.length === 0}
+                >
+                  Clear bill
+                </button>
+              </div>
             </div>
 
             {items.length === 0 ? (

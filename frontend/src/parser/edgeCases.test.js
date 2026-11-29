@@ -238,6 +238,24 @@ const EDIT_CASES = [
     expected: [],
   },
   {
+    name: "Devanagari sugar remove",
+    text: "शुगर हटा दो",
+    items: [current("Sugar", 1, 32)],
+    expected: [],
+  },
+  {
+    name: "voice clear bill",
+    text: "bill clear kar do",
+    items: [current("Salt", 1, 20), current("Sugar", 1, 32)],
+    expected: [],
+  },
+  {
+    name: "Hindi clear bill",
+    text: "सब हटा दो",
+    items: [current("Salt", 1, 20)],
+    expected: [],
+  },
+  {
     name: "increment command",
     text: "ek paste badha do",
     items: [current("Toothpaste", 1, 10)],
@@ -260,3 +278,10 @@ for (const testCase of [...CASES, ...EDIT_CASES]) {
     assert.deepStrictEqual(result.warnings, testCase.warnings || []);
   });
 }
+
+test("clear command reports a clear operation", () => {
+  const result = run("bill clear kar do", {
+    currentItems: [current("Salt", 1, 20)],
+  });
+  assert.ok(result.operations.some((operation) => operation.type === "clear"));
+});

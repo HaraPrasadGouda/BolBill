@@ -69,6 +69,9 @@ const SPELLING_VARIANTS = new Map([
   ["और", "aur"], ["कम", "kam"], ["कर", "kar"], ["करो", "karo"],
   ["तो", "to"], ["ही", "hi"], ["भी", "bhi"],
   ["खुला", "loose"], ["खुली", "loose"], ["खुले", "loose"],
+  ["सब", "sab"], ["खाली", "khali"],
+  ["साफ", "saf"], ["साफ़", "saf"], ["मिटा", "mita"], ["मिटाओ", "mitao"],
+  ["शुगर", "sugar"], ["सुगर", "sugar"], ["साल्ट", "salt"], ["सोप", "soap"],
   ["हटा", "hata"], ["हटाओ", "hatao"], ["निकाल", "nikal"], ["निकालो", "nikalo"],
   ["बढ़ा", "badha"], ["बढ़ाओ", "badhao"], ["लगाना", "lagana"], ["लगाओ", "lagao"],
   ["प्राइस", "price"], ["रेट", "rate"], ["अपडेट", "update"],
@@ -589,7 +592,17 @@ function applyPriceUpdate(tokens, match, price, state) {
 }
 
 function applyEdit(tokens, normalized, match, state) {
-  const removeIntent = /\b(hata|hatao|nikal|nikalo|remove|delete|clear)\b/.test(normalized);
+  // Whole-bill clear is different from removing one item.
+  const clearIntent =
+    /\b(clear|khali|saf|mita|mitao)\b/.test(normalized) ||
+    /\bsab hata\b/.test(normalized);
+  if (clearIntent) {
+    state.items.length = 0;
+    state.operations.push({ type: "clear" });
+    return true;
+  }
+
+  const removeIntent = /\b(hata|hatao|nikal|nikalo|remove|delete)\b/.test(normalized);
   const decrementIntent = /\b(kam|ghata|ghatao|reduce|decrement)\b/.test(normalized);
   const incrementIntent = /\b(badha|badhao|increase)\b/.test(normalized);
 

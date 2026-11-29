@@ -1811,6 +1811,14 @@ code {
 
 /* -------------------------------------------------------------- Bill card */
 
+.bill-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .bill-count {
   padding: 6px 9px;
   border-radius: 999px;
