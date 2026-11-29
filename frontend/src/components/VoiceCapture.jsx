@@ -30,8 +30,8 @@ export default function VoiceCapture({
           <span className="section-kicker section-kicker-on-dark">Voice entry</span>
           <h2>Speak the order</h2>
           <p>
-            Tap once to listen, tap again to stop. Chrome speech needs internet;
-            Wispr Flow dictation and typing work offline in the same box.
+            Chrome speech needs internet. Wispr Flow dictation or typing goes
+            into the same box.
           </p>
         </div>
 
@@ -44,7 +44,7 @@ export default function VoiceCapture({
           disabled={!speechSupported}
           aria-pressed={listening}
           aria-label={listening ? "Stop listening" : "Start listening"}
-          title="Chrome speech needs internet; Wispr Flow works offline"
+          title="Chrome speech needs internet. Wispr Flow dictation or typing goes into the same box."
         >
           <MicIcon size={30} />
           <span>{listening ? "Stop" : "Speak"}</span>
@@ -104,8 +104,8 @@ export default function VoiceCapture({
       ) : null}
 
       <p className="voice-tip">
-        Wispr Flow dictation types straight into this box — no mic permission
-        and no internet needed.
+        Chrome speech needs internet. Wispr Flow dictation or typing goes into
+        the same box.
       </p>
 
       {voiceError ? (
