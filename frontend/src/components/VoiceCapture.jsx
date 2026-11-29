@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { MicIcon } from "./Icons.jsx";
 
 export default function VoiceCapture({
@@ -11,9 +12,15 @@ export default function VoiceCapture({
   sampleChips,
   onSample,
 }) {
+  const transcriptRef = useRef(null);
+
   function handleSubmit(event) {
     event.preventDefault();
     onParse();
+  }
+
+  function focusTranscript() {
+    transcriptRef.current?.focus();
   }
 
   return (
@@ -23,8 +30,8 @@ export default function VoiceCapture({
           <span className="section-kicker section-kicker-on-dark">Voice entry</span>
           <h2>Speak the order</h2>
           <p>
-            Tap once to listen, tap again to stop. Wispr Flow dictation and
-            typed orders land in the same box.
+            Tap once to listen, tap again to stop. Chrome speech needs internet;
+            Wispr Flow dictation and typing work offline in the same box.
           </p>
         </div>
 
@@ -37,6 +44,7 @@ export default function VoiceCapture({
           disabled={!speechSupported}
           aria-pressed={listening}
           aria-label={listening ? "Stop listening" : "Start listening"}
+          title="Chrome speech needs internet; Wispr Flow works offline"
         >
           <MicIcon size={30} />
           <span>{listening ? "Stop" : "Speak"}</span>
@@ -48,6 +56,7 @@ export default function VoiceCapture({
           Order transcript
         </label>
         <textarea
+          ref={transcriptRef}
           id="order-transcript"
           value={transcript}
           onChange={(event) => onTranscriptChange(event.target.value)}
@@ -94,10 +103,33 @@ export default function VoiceCapture({
         </p>
       ) : null}
 
+      <p className="voice-tip">
+        Wispr Flow dictation types straight into this box — no mic permission
+        and no internet needed.
+      </p>
+
       {voiceError ? (
-        <p className="voice-error" role="alert">
-          {voiceError}
-        </p>
+        <div className="voice-error-wrap">
+          <p className="voice-error" role="alert">
+            {voiceError}
+          </p>
+          <div className="voice-fallback-actions">
+            <button
+              type="button"
+              className="btn btn-amber"
+              onClick={focusTranscript}
+            >
+              Dictate with Wispr Flow
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost-on-dark"
+              onClick={onToggleMic}
+            >
+              Retry mic
+            </button>
+          </div>
+        </div>
       ) : null}
 
       <div className="sample-block">
