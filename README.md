@@ -10,7 +10,7 @@ close it with cash / QR / udhaar, and share a receipt that needs no server.
 ![zero keys](https://img.shields.io/badge/keys-zero-brightgreen)
 ![backend](https://img.shields.io/badge/backend-none-blue)
 ![docker](https://img.shields.io/badge/docker%20compose-ready-2496ED?logo=docker&logoColor=white)
-![tests](https://img.shields.io/badge/tests-98%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-102%20passing-brightgreen)
 ![parser: 100% on our 57-case golden set](https://img.shields.io/badge/parser-100%25%20on%20our%2057--case%20golden%20set-success)
 
 **Repo:** [HaraPrasadGouda/BolBill](https://github.com/HaraPrasadGouda/BolBill)
@@ -187,7 +187,7 @@ npm test
 | Golden parser cases | **100% on our 57-case golden set** |
 | Adversarial dictation cases | **30** |
 | Seeded fuzz utterances | **490** (single, two-item, three-item, corrections) |
-| Total tests | **98 passing** |
+| Total tests | **102 passing** |
 | Dictionary | **214 entries**, including **63 brands** with Roman + Devanagari variants |
 | Build | `npm run build` ✅ |
 | Docker | `docker compose up --build` from a clean clone → HTTP 200 ✅ |
