@@ -424,15 +424,12 @@ function extractPrice(tokens, qtyInfo, itemStart) {
     : -1;
 
   const perUnit = candidates.find((candidate) => {
-    const beforeItem = !Number.isInteger(itemStart) || candidate.index < itemStart;
     const after = tokens[candidate.index + candidate.length];
     const hasX = tokens
       .slice(qtyNumberIndex + 1, candidate.index)
       .includes("x");
     const hasRupeBefore = tokens[candidate.index - 1] === "rupe";
-    if (hasRupeBefore) return true;
-    if (!beforeItem) return false;
-    return after === "rupe" || hasX;
+    return hasRupeBefore || after === "rupe" || hasX;
   });
 
   if (perUnit) {
@@ -707,9 +704,27 @@ function parseSegment(segment, state) {
   mergeOrAppend(state.items, item, state.operations);
 }
 
+function isNameLike(token) {
+  if (!token || isNumberToken(token)) return false;
+  if (UNIT_WORDS.has(token) || PRICE_MARKERS.has(token)) return false;
+  if (FILLER_WORDS.has(token) || EDIT_WORDS.has(token)) return false;
+  if (["aur", "and", "plus", "और"].includes(token)) return false;
+  return true;
+}
+
+function groupsHaveName(groups, from, to) {
+  for (let index = from; index < to; index += 1) {
+    if (groups[index].some(isNameLike)) return true;
+  }
+  return false;
+}
+
 /**
- * Dictation often drops commas between items ("...150 ka do paste 10 ka").
- * A number right after a price marker starts a new item, so split there too.
+ * Dictation rarely gives us clean commas. A human listener still hears where
+ * one item ends and the next begins, so we split on the same cues:
+ *   - a number right after a price marker ("...150 ka do paste 10 ka")
+ *   - a quantity after a named item ("ek doodh ek bread 40 ka")
+ *   - a new name after a completed priced item ("doodh 31 ka bread 40 ka")
  */
 function splitImplicitSegments(part) {
   const rawTokens = part.trim().split(/\s+/).filter(Boolean);
@@ -723,13 +738,31 @@ function splitImplicitSegments(part) {
     const previousGroup = normalizedGroups[index - 1];
     const previous = previousGroup[previousGroup.length - 1];
     const current = normalizedGroups[index][0];
+    const next = normalizedGroups[index + 1]?.[0];
+    const hasNameBefore = groupsHaveName(normalizedGroups, 0, index);
+    const hasNameAfter = groupsHaveName(normalizedGroups, index + 1, normalizedGroups.length);
 
-    if (
+    const numberAfterPrice =
       current &&
       isNumberToken(current) &&
       PRICE_MARKERS.has(previous) &&
-      index + 1 < rawTokens.length
-    ) {
+      index + 1 < rawTokens.length;
+
+    const quantityAfterItem =
+      current &&
+      isNumberToken(current) &&
+      !PRICE_MARKERS.has(next) &&
+      isNameLike(previous) &&
+      hasNameBefore &&
+      hasNameAfter;
+
+    const nameAfterPricedItem =
+      current &&
+      isNameLike(current) &&
+      PRICE_MARKERS.has(previous) &&
+      hasNameBefore;
+
+    if (numberAfterPrice || quantityAfterItem || nameAfterPricedItem) {
       segments.push(rawTokens.slice(start, index).join(" "));
       start = index;
     }
