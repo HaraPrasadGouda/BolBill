@@ -101,7 +101,7 @@ const CASES = [
     text: "1 केजी आटा 120 का एक फ्रेंड ऑयल 180 तो परले-म बिस्किट ₹10 का",
     expected: [
       item("Wheat flour", 1, "kg", 120, 120),
-      item("Refined oil", 1, "pcs", 180, 180),
+      item("Freedom oil", 1, "pcs", 180, 180),
       item("Parle-M biscuit", 1, "pcs", 10, 10),
     ],
   },
