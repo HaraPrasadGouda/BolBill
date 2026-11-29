@@ -34,8 +34,11 @@ docker compose up
 Open **http://localhost:3000**. No `.env`, no API keys, no database, no cloud
 account. The container builds the React app and serves it with nginx.
 
-> **For judges on a phone:** `localhost` will not work. Deploy the static build
-> and set `PUBLIC_BASE_URL` to the hosted URL, or enter it in Settings.
+> **For judges on a phone:** `localhost` will not work. On a hosted site the
+> receipt link already falls back to the page's own address, so no variable is
+> needed. `VITE_PUBLIC_BASE_URL` is optional, only if the QR should point at a
+> different address. Docker users still set `PUBLIC_BASE_URL`; compose maps it
+> to `VITE_PUBLIC_BASE_URL`.
 
 ## Problem and who it's for
 
@@ -146,19 +149,25 @@ The repo ships deploy configs:
 - `netlify.toml` — base `frontend`, build `npm ci && npm run build`, publish `dist`
 - `vercel.json` — build `cd frontend && npm ci && npm run build`, output `frontend/dist`
 
-Import the repo, accept the detected settings, then add one **non-secret** env var:
+Import the repo and accept the detected settings. No variable is required: on a
+hosted site the receipt link falls back to the page's own address.
+
+Netlify and Vercel only expose variables that start with `VITE_` to a Vite
+build, so `PUBLIC_BASE_URL` does nothing there. If the QR must point at a
+different address, set this **non-secret** variable instead:
 
 ```text
-PUBLIC_BASE_URL = https://your-deployed-url
+VITE_PUBLIC_BASE_URL = https://different-address.example
 ```
 
-Baking it into the build is better than setting it in one browser's Settings:
-every judge gets the correct QR base on first load.
+Docker users still set `PUBLIC_BASE_URL`; `docker-compose.yml` maps it to
+`VITE_PUBLIC_BASE_URL` for the container build. Settings → `receiptBaseUrl` can
+also override the base at runtime in one browser.
 
 Receipt URL resolution order:
 
 1. Settings → `receiptBaseUrl`
-2. `PUBLIC_BASE_URL` build arg
+2. `VITE_PUBLIC_BASE_URL` build variable
 3. Current browser origin
 
 The QR payload is compact base64url JSON — shop name, UPI ID, bill number,
