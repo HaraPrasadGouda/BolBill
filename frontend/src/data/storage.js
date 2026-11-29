@@ -1,6 +1,7 @@
 import {
   createClosedBill,
   createCustomer,
+  createId,
   createParkedBill,
   createShopSettings,
 } from "./contract.js";
@@ -28,6 +29,7 @@ export const STORAGE_KEYS = Object.freeze({
   settings: `${PREFIX}.settings`,
   customDictionary: `${PREFIX}.customDictionary`,
   counterState: `${PREFIX}.counterState`,
+  settlements: `${PREFIX}.settlements`,
 });
 
 function getLocalStorage() {
@@ -265,6 +267,46 @@ export function saveSettings(settings) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Udhaar settlements                                                         */
+/* -------------------------------------------------------------------------- */
+
+export function getSettlements() {
+  return readList(STORAGE_KEYS.settlements).map((entry) => ({
+    id: String(entry.id || ""),
+    customerId: String(entry.customerId || ""),
+    customerName: String(entry.customerName || ""),
+    amount: Math.max(0, Number(entry.amount) || 0),
+    timestamp: String(entry.timestamp || ""),
+  }));
+}
+
+export function saveSettlements(settlements) {
+  const normalized = (Array.isArray(settlements) ? settlements : []).map(
+    (entry) => ({
+      id: String(entry.id || ""),
+      customerId: String(entry.customerId || ""),
+      customerName: String(entry.customerName || ""),
+      amount: Math.max(0, Number(entry.amount) || 0),
+      timestamp: String(entry.timestamp || ""),
+    }),
+  );
+  writeJSON(STORAGE_KEYS.settlements, normalized);
+  return normalized;
+}
+
+export function addSettlement(settlement) {
+  const next = {
+    id: String(settlement?.id || createId("settle")),
+    customerId: String(settlement?.customerId || ""),
+    customerName: String(settlement?.customerName || ""),
+    amount: Math.max(0, Number(settlement?.amount) || 0),
+    timestamp: String(settlement?.timestamp || new Date().toISOString()),
+  };
+  saveSettlements([next, ...getSettlements()]);
+  return next;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Custom spoken dictionary                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -331,4 +373,15 @@ export function clearBolBillData() {
   if (!storage) return;
 
   Object.values(STORAGE_KEYS).forEach((key) => storage.removeItem(key));
+}
+
+/** Demo-only reset: clear everything, then let the getters reseed first-run data. */
+export function resetDemoData() {
+  clearBolBillData();
+  return {
+    priceMemory: getPriceMemory(),
+    customers: getCustomers(),
+    settings: getSettings(),
+    customDictionary: getCustomDictionary(),
+  };
 }

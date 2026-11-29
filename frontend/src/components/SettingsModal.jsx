@@ -2,11 +2,22 @@ import { useEffect, useState } from "react";
 import { CloseIcon, StoreIcon } from "./Icons.jsx";
 import { getReceiptBaseUrl } from "../lib/receiptUrl.js";
 
-export default function SettingsModal({ open, settings, onClose, onSave }) {
+export default function SettingsModal({
+  open,
+  settings,
+  onClose,
+  onSave,
+  onLoadDemo,
+  onResetData,
+}) {
   const [draft, setDraft] = useState(settings);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
-    if (open) setDraft(settings);
+    if (open) {
+      setDraft(settings);
+      setConfirmReset(false);
+    }
   }, [open, settings]);
 
   useEffect(() => {
@@ -108,6 +119,46 @@ export default function SettingsModal({ open, settings, onClose, onSave }) {
               this browser&apos;s origin.
             </small>
           </label>
+
+          <div className="demo-tools">
+            <span className="section-kicker">Demo tools</span>
+            <p>Load a ready-made order, or clear all local data and reseed.</p>
+            <div className="demo-tool-actions">
+              <button
+                type="button"
+                className="mini-button mini-button-primary"
+                onClick={onLoadDemo}
+              >
+                Load demo order
+              </button>
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  className="mini-button"
+                  onClick={() => setConfirmReset(true)}
+                >
+                  Reset demo data
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="mini-button mini-button-danger"
+                    onClick={onResetData}
+                  >
+                    Confirm reset
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-button"
+                    onClick={() => setConfirmReset(false)}
+                  >
+                    Cancel
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
 
           <div className="modal-notices">
             <div className="status-line">

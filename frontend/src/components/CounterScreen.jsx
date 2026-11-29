@@ -27,6 +27,7 @@ import {
   getPriceMemory,
   getSettings,
   rememberPrice,
+  resetDemoData,
   saveCounterState,
   saveParkedBills,
   savePriceMemory,
@@ -335,6 +336,28 @@ export default function CounterScreen() {
     setToast("Shop settings saved.");
   }
 
+  function handleLoadDemo() {
+    setSettingsOpen(false);
+    parseTranscript(SAMPLE_CHIPS[0]);
+    setToast("Demo order loaded into the current bill.");
+  }
+
+  function handleResetData() {
+    const fresh = resetDemoData();
+    setPriceMemory(fresh.priceMemory);
+    setSettings(fresh.settings);
+    setCustomDictionary(fresh.customDictionary);
+    setCustomers(fresh.customers);
+    setCounter(loadCounter());
+    setTranscript("");
+    setWarnings([]);
+    setLastSummary("");
+    setLastUdhaar(null);
+    setQr(null);
+    setSettingsOpen(false);
+    setToast("Demo data reset. Fresh shop is ready.");
+  }
+
   function handleRename(item, nextName) {
     const spokenKey = normalizeText(item.englishName);
     const nextDictionary = addCustomDictionaryEntry(spokenKey, nextName);
@@ -635,6 +658,8 @@ export default function CounterScreen() {
         settings={settings}
         onClose={() => setSettingsOpen(false)}
         onSave={handleSaveSettings}
+        onLoadDemo={handleLoadDemo}
+        onResetData={handleResetData}
       />
 
       <CounterQRModal

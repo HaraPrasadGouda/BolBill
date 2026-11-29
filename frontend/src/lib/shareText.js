@@ -26,6 +26,16 @@ export function buildWhatsAppLink(text) {
   return `https://wa.me/?text=${encodeURIComponent(text || "")}`;
 }
 
+/** Friendly payment reminder for an udhaar regular. */
+export function buildReminderText({ shopName, customerName, balance, upiId }) {
+  return [
+    `Namaste ${customerName || "ji"},`,
+    `${shopName || "BolBill"} se ek chhoti yaad — aapka bakaya ${formatINR(balance)} hai.`,
+    upiId ? `UPI se bhej sakte hain: ${upiId}` : "UPI ID abhi set nahi hai.",
+    "BolBill · bolo, bill ho jayega",
+  ].join("\n");
+}
+
 const MODE_LABELS = {
   [BILL_MODES.CASH]: "Cash sale",
   [BILL_MODES.QR_PAID]: "QR payment received",
