@@ -1,25 +1,110 @@
+<div align="center">
+
 # BolBill
 
-Voice-first billing for a kirana counter. Bolo the items, check the bill, take
-cash / paid QR / udhaar, close the day in **Aaj ka galla**, and share a
-self-contained receipt that works without a server.
+### Voice-first billing for the kirana counter
 
-This is the Round 2 hackathon prototype: a React single-page app with a hash
-router, a pure browser JavaScript parser, and a `localStorage` data layer. There
-is **no backend, no database and no secret key anywhere** — `docker compose up`
-is enough.
+**Bolo, bill ho jayega.** Speak an order in Hinglish, get a clean English bill,
+close it with cash / QR / udhaar, and share a receipt that needs no server.
 
-## Run it (zero keys)
+![zero keys](https://img.shields.io/badge/keys-zero-brightgreen)
+![backend](https://img.shields.io/badge/backend-none-blue)
+![docker](https://img.shields.io/badge/docker%20compose-ready-2496ED?logo=docker&logoColor=white)
+![tests](https://img.shields.io/badge/tests-98%20passing-brightgreen)
+![parser](https://img.shields.io/badge/parser-100%25%20golden-success)
 
-Prerequisites: Docker Desktop (or Docker Engine + Compose v2).
+**Repo:** [HaraPrasadGouda/BolBill](https://github.com/HaraPrasadGouda/BolBill) · **Status:** Stop 1–5 complete
+
+</div>
+
+---
+
+## ⚡ TL;DR
 
 ```bash
 docker compose up
 ```
 
-Open **http://localhost:3000**.
+Open **http://localhost:3000**. No `.env`, no API keys, no database, no cloud
+account. The container builds the React app and serves it with nginx.
 
-After changing frontend files:
+> **For judges on a phone:** `localhost` will not work. Deploy the static build
+> and set `PUBLIC_BASE_URL` to the hosted URL, or enter it in Settings.
+
+---
+
+## ✨ What it does
+
+| | Feature | What the shopkeeper gets |
+|---|---|---|
+| 🎙️ | **Voice first** | Tap Speak once, talk through pauses, tap Stop. Chrome Speech, Wispr Flow dictation and typing all land in one box. |
+| 🧠 | **Human-like parser** | Roman + Devanagari Hinglish, missing commas, loose weights, brands, `₹`, `रुपये`, filler words and corrections in one breath. |
+| 🏷️ | **Clean English rows** | Bold English name, grey original spoken text, formula pill, amber `Auto` price badge and `?` one-tap naming. |
+| 🧾 | **Self-contained QR** | The link carries shop, bill number, date, items and total. No server, no lookup. |
+| 💳 | **Three ways to close** | Cash with spoken confirmation, QR with manual **Received**, one-tap udhaar for regulars. |
+| 📱 | **Customer receipt** | Mobile page with UPI deep link, Copy UPI ID fallback and WhatsApp share. |
+| 📊 | **Aaj ka galla** | Paid vs Udhaar totals, closed bills, udhaar khata, reminders and settlement. |
+
+---
+
+## 🧭 Screens
+
+| Route | Screen |
+|---|---|
+| `#/` | Counter — voice, bill rows, park tabs, checkout |
+| `#/receipt` | Customer receipt — UPI, WhatsApp, itemised bill |
+| `#/galla` | Aaj ka galla — totals, bills, khata, settlement |
+
+Hash routing means every route works on any static host with **no rewrite rules**.
+
+---
+
+## 🎙️ Say it like a shopkeeper
+
+The parser is built for the way a counter actually sounds.
+
+| Spoken / typed | What BolBill prints |
+|---|---|
+| `1 केजी आटा 120 का एक फ्रेंड ऑयल 180 तो परले-म बिस्किट ₹10 का` | Wheat flour ₹120 · Freedom oil ₹180 · Parle-M biscuit ₹10 |
+| `200 gram jeera 40 ka, 20 rupaye ka cloves, 500 gm ka besan 60 ka` | Cumin seeds 200 g ₹40 · Cloves ₹20 · Gram flour 500 g ₹60 |
+| `ek doodh ek bread 40 ka` | Milk (auto ₹31) · Bread ₹40 |
+| `doodh 33 ka` | Updates Milk price to ₹33 and remembers it |
+| `ek paste kam kar do` | Reduces Toothpaste quantity |
+| `ek foo bar 20 ka` → tap `?` | Names an unknown item once; recognised forever after |
+
+No punctuation. No "please parse this". Just the order.
+
+---
+
+## 🧠 How it thinks
+
+```mermaid
+flowchart LR
+    A[Mic / Wispr Flow / typing] --> B[Normalize + segment]
+    B --> C[Pure JS parser]
+    C --> D[Bill rows + price memory]
+    D --> E{Checkout}
+    E --> F[Cash / QR / Udhaar]
+    F --> G[Receipt + Aaj ka galla]
+    D -. one-tap ? naming .-> H[Local custom dictionary]
+    H --> C
+```
+
+- `hinglishParser.js` is **pure**: text and state in, JSON out. No React, no browser APIs.
+- `storage.js` is the **only** `localStorage` boundary — a future database drops in here.
+- Everything else is React + hash router + static nginx.
+
+---
+
+## 🚀 Run locally
+
+Prerequisite: Docker Desktop (or Docker Engine + Compose v2).
+
+```bash
+docker compose up
+```
+
+After frontend changes:
 
 ```bash
 docker compose up --build
@@ -27,13 +112,7 @@ docker compose up --build
 
 Stop with `docker compose down`.
 
-- No `.env` file is required or committed.
-- No API keys, payment keys, LLM keys, cloud accounts or network calls are needed.
-- The container builds the production bundle and serves it with nginx. There is
-  no dev server in the image.
-- `.env.example` is only a placeholder for the optional receipt URL below.
-
-Local development (optional):
+Prefer hot reload?
 
 ```bash
 cd frontend
@@ -41,224 +120,131 @@ npm ci
 npm run dev
 ```
 
-Vite 8 needs Node `^20.19.0` or `>=22.12.0`; the Docker image pins
-`node:22-alpine`.
+Vite 8 needs Node `^20.19.0` or `>=22.12.0`; the image pins `node:22-alpine`.
 
-## Screens
+---
 
-| Route       | Screen                                                                 |
-| ----------- | ---------------------------------------------------------------------- |
-| `#/`        | Counter: mic/transcript, parsed bill rows, Auto price edit, park tabs, checkout |
-| `#/receipt` | Mobile customer receipt with UPI, Copy UPI ID and WhatsApp sharing      |
-| `#/galla`   | Aaj ka galla: paid vs udhaar, closed bills, udhaar khata, settlement     |
+## 🌐 Deploy for a real phone
 
-Hash routing keeps every route working on any static host without rewrite rules.
+The repo ships deploy configs:
 
-### Counter
+- `netlify.toml` — base `frontend`, build `npm ci && npm run build`, publish `dist`
+- `vercel.json` — build `cd frontend && npm ci && npm run build`, output `frontend/dist`
 
-- Tap **Speak** once to start, again to stop. The mic stays on through pauses.
-- Wispr Flow dictation and typing land in the same transcript box.
-- Commas are optional; the parser splits items the way a shopkeeper speaks.
-- Grey text under each English item is the original spoken phrase, visible only
-  to the shopkeeper.
-- Amber `Auto` badges open an inline price editor and remember the new rate.
-- `?` on an unknown word saves an English name to a local custom dictionary.
-- Park tabs (`Customer #1`, `+ New`) each keep their own bill.
+Import the repo, accept the detected settings, then add one **non-secret** env var:
 
-### Checkout
+```text
+PUBLIC_BASE_URL = https://your-deployed-url
+```
 
-- **Pay now (QR)** opens a locally generated QR. The link carries the whole bill,
-  so the receipt page needs no server. Tap **Received** after the customer pays.
-- **Cash received** saves a `CASH` closed bill and speaks a confirmation.
-- Top-6 **Regulars (udhaar, one tap)** save an `UDHAAR` bill, increase the
-  customer's balance and offer a `wa.me` bill share.
+Baking it into the build is better than setting it in one browser's Settings:
+every judge gets the correct QR base on first load.
 
-### Galla
+Receipt URL resolution order:
 
-1. **Aaj ka galla** — total billed, `Paid` (cash + QR), `Udhaar`, and the list of
-   closed bills with receipt links.
-2. **Udhaar khata** — every regular's balance, a WhatsApp reminder per regular,
-   and credit settlement (full, half or a custom amount).
-3. **Add regular** — name, colony/flat tag, optional phone and opening balance.
+1. Settings → `receiptBaseUrl`
+2. `PUBLIC_BASE_URL` build arg
+3. Current browser origin
 
-### Settings demo tools
+The QR payload is compact base64url JSON — shop name, UPI ID, bill number,
+date, total and short item arrays. A 10-item payload stays under 1.2 kB.
 
-- **Load demo order** puts the five-item sample order into the current bill.
-- **Reset demo data** clears all local state and reseeds price memory, regulars
-  and settings (two-step confirmation).
+---
 
-## Voice accuracy and limits
-
-The parser is deterministic, pure JavaScript and runs in the browser. It does
-not call any service. It handles:
-
-- Roman Hinglish and Devanagari: `aata/आटा`, `doodh/दूध`, `केजी`, `₹`, `रुपये`
-- Hindi/English number words, Devanagari digits, fractions and decimals
-- Weight totals vs per-piece pricing (`do dus rupe ka paste`)
-- Missing commas, fillers, mixed scripts and two items in one breath
-- Corrections: `kam kar do`, `hata do`, `badha do`, `doodh 33 ka`
-- Brand names and multiword items; unknown names are marked for one-tap naming
-
-Test status:
+## 🔬 Accuracy & verification
 
 ```bash
 cd frontend
 npm test
 ```
 
-- Parser golden accuracy: **100% (57/57 cases)**
-- Adversarial dictation edge cases: **35 cases**
-- Seeded fuzz corpus: **490 generated utterances** (single, two-item,
-  three-item and correction flows)
-- Total: **98 tests passing**
-- Dictionary: **214 entries including 63 common brand entries**, each with
-  Roman and Devanagari variants
+| Metric | Result |
+|---|---|
+| Golden parser cases | **100% (57/57)** |
+| Adversarial dictation cases | **35** |
+| Seeded fuzz utterances | **490** (single, two-item, three-item, corrections) |
+| Total tests | **98 passing** |
+| Dictionary | **214 entries**, including **63 brands** with Roman + Devanagari variants |
+| Build | `npm run build` ✅ |
+| Docker | `docker compose up --build` from a clean clone → HTTP 200 ✅ |
 
-### Honest limits
+The fuzz suite is seeded, so every failure is reproducible.
 
-- **Chrome Web Speech needs internet.** It sends audio to Google's speech
-  service. If it returns a `network` error, the app shows a clear message and a
-  **Dictate with Wispr Flow** button that focuses the transcript box.
-- **Wispr Flow dictation and typing work offline** and are the reliable demo
-  path. No mic permission is required for them.
-- **QR payment is manual.** There is no payment gateway key and no automatic
-  detection. The shopkeeper taps **Received**.
-- **LLM parsing is not configured** (`refineWithLLM()` returns `null`). Optional
-  adapters show `Not configured`.
-- Everything lives in one browser's `localStorage`. Clearing site data removes
-  the shop's bills. A database sync is roadmap.
+---
 
-## Receipt links on a real phone
-
-A phone cannot open `localhost` — that resolves to the phone itself. For a QR
-scan to work, receipt links need a URL reachable on your Wi-Fi or the hosted
-address. BolBill resolves the base URL in this order:
-
-1. **Settings → Receipt page URL** (runtime, stored locally)
-2. **`PUBLIC_BASE_URL`** build arg (baked into the bundle at build time)
-3. The current browser origin
-
-### Option A — build arg
-
-```bash
-PUBLIC_BASE_URL=http://192.168.1.20:3000 docker compose up --build
-```
-
-Changing a build arg requires a rebuild. The default is empty, so the app uses
-the browser origin.
-
-### Option B — Settings
-
-Open **Settings → Receipt page URL** and enter the LAN or hosted URL. This
-overrides the build arg immediately, with no rebuild. Leave it blank to keep the
-fallback chain.
-
-### Option C — static host (recommended for submission)
-
-The repo includes deploy configs:
-
-- **Netlify:** `netlify.toml` — base `frontend`, build `npm ci && npm run build`,
-  publish `dist`
-- **Vercel:** `vercel.json` — build `cd frontend && npm ci && npm run build`,
-  output `frontend/dist`
-
-Import the GitHub repo, accept the detected settings, and set one **non-secret**
-environment variable in the host dashboard:
-
-```text
-PUBLIC_BASE_URL=https://your-deployed-url
-```
-
-Baking it into the build is better than setting it in one browser's Settings,
-because every judge gets the correct QR base on first load. Hash routing means
-no rewrite rules are needed.
-
-For either option:
-
-- Use the computer's LAN IP or a hosted URL, never `localhost` on the phone.
-- Keep the phone and computer on the same Wi-Fi.
-- Allow inbound TCP port `3000` in the firewall if the phone cannot connect.
-
-The QR payload is a compact base64url JSON containing shop name, UPI ID, bill
-number, date, total and short item arrays. A ten-item payload stays under 1.2 kB
-and is covered by a test.
-
-## Data contract
-
-`frontend/src/data/contract.js` defines plain JSON shapes:
-
-```js
-// Bill item
-{ id, englishName, spokenRaw, qty, unit, unitPrice, totalPrice,
-  formula, isAutoPrice, isUnknownName }
-
-// Parked bill
-{ id, label, items, updatedAt }
-
-// Regular customer
-{ id, name, tag, phone, udhaarBalance }
-
-// Closed bill (Aaj ka galla)
-{ id, timestamp, items, total, mode, customerName, billNumber }
-// mode: "CASH" | "QR_PAID" | "UDHAAR"
-
-// Shop settings
-{ shopName, shopUpiId, receiptBaseUrl }
-```
-
-First-run data in `frontend/src/data/seedData.js`:
-
-- Price memory: Milk ₹31, Curd ₹30, Bread ₹40, Eggs ₹7, Salt ₹20.
-- Six regulars with colony/flat tags, e.g. `Ramesh · Flat 304`.
-
-## Persistence boundary
-
-`frontend/src/data/storage.js` is the **only** file that reads or writes
-`localStorage`. Pages call its API instead of touching browser storage directly:
-
-- `getPriceMemory` / `savePriceMemory` / `rememberPrice`
-- `getCustomers` / `saveCustomers` / `addCustomer` / `updateCustomer`
-- `getParkedBills` / `saveParkedBills` / `removeParkedBill`
-- `getClosedBills` / `addClosedBill` / `getClosedBillsForDay`
-- `getSettlements` / `addSettlement`
-- `getCustomDictionary` / `addCustomDictionaryEntry`
-- `getSettings` / `saveSettings` / `resetDemoData`
-
-Data is namespaced under `bolbill.v1.*` and seeded on first read. A future
-database only needs new implementations inside this module.
-
-## Project layout
+## 🧩 Repo map
 
 ```text
 .
-├── docker-compose.yml       # one service, port 3000:80, optional build arg
-├── .env.example             # optional placeholder, never required
+├── docker-compose.yml       # port 3000:80, optional PUBLIC_BASE_URL
+├── netlify.toml             # static hosting
+├── vercel.json              # static hosting
 ├── frontend/
-│   ├── Dockerfile           # Node build -> nginx:alpine runtime
-│   ├── nginx.conf           # static serving + hash-route fallback
-│   ├── package.json         # includes qrcode.react, bundled locally
-│   ├── package-lock.json    # committed for `npm ci`
+│   ├── Dockerfile           # Node build → nginx:alpine
+│   ├── nginx.conf           # hash-route safe static serving
 │   └── src/
-│       ├── components/      # counter, QR, receipt, ledger, settings, rows
+│       ├── components/      # counter, QR, receipt, ledger, settings
 │       ├── data/            # contract, seed data, localStorage boundary
-│       ├── lib/             # format, receipt URL/payload, links, clipboard
-│       ├── parser/          # pure parser + golden, edge and fuzz tests
+│       ├── lib/             # format, receipt payload, links, clipboard
+│       ├── parser/          # pure parser + golden, edge, fuzz tests
 │       └── App.jsx          # HashRouter
 └── README.md
 ```
 
-## Roadmap
+---
 
-- Backend/database behind `storage.js` for multi-device shops
-- Payment gateway auto-confirm instead of manual **Received**
-- Optional LLM adapter for very messy Hinglish (still zero-key by default)
-- More languages and a larger curated item dictionary
+## 🎬 60-second demo script
+
+1. Show `docker compose up` and the hosted URL — point out there is no `.env`.
+2. Settings → **Load demo order** → 5 rows, ₹521, grey spoken text.
+3. Dictate the loose-weight line above → 3 clean rows, ₹120.
+4. Tap an amber `Auto` badge → edit price → total and price memory update.
+5. Type an unknown word → tap `?` → name it once.
+6. `Pay now (QR)` → scan with a phone → receipt, UPI, WhatsApp.
+7. Back on laptop → **Received** → `#/galla` shows Paid vs Udhaar.
+8. Finish with **Reset demo data** → fresh shop.
+
+Say it out loud: *zero keys, no backend, parser 100% on golden cases, 98 tests.*
+
+---
+
+## ⚠️ Honest limits
+
+- **QR payment is manual.** No gateway key, no auto-detection; the shopkeeper taps **Received**.
+- **Chrome Web Speech needs internet.** If it returns a `network` error, the app shows a **Dictate with Wispr Flow** button. Wispr Flow and typing work offline.
+- **LLM parsing is not configured.** `refineWithLLM()` returns `null`; the UI says "Not configured".
+- **State is per browser.** `localStorage` means no cross-device sync yet.
+- **One shop per browser.** Clearing site data resets the shop; Settings has **Reset demo data**.
+
+---
+
+## 🗺️ Roadmap
+
+- Backend/database behind `storage.js`
+- Payment gateway auto-confirm
+- Optional LLM adapter for very messy Hinglish
+- More languages and a larger local brand dictionary
 - Print-friendly receipt and exported day book
 
-## Zero-secret checklist
+---
 
-- No `.env` is committed or required.
-- No API keys, payment keys or LLM keys are used.
-- `docker compose up` builds and serves the real app at port `3000`.
-- All state is local to the browser via `localStorage`.
-- `npm run build` and `npm test` pass from a clean clone.
+## ✅ Zero-secret checklist
+
+- No `.env` is committed or required
+- No API keys, payment keys or LLM keys
+- `docker compose up` serves the real app at port `3000`
+- All state is local via `localStorage`
+- Fresh clone builds, tests and serves successfully
+
+---
+
+## 📮 Submit
+
+Before the deadline, submit:
+
+- GitHub repo URL
+- Hosted app URL
+- Demo video link
+- Pitch deck link
+
+Then do the real-phone QR/UPI/WhatsApp check using the hosted URL.
